@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>NEON HARBOR: CRIME CITY — mundo aberto criminal tropical no navegador</title>
+  <meta name="description"
+    content="Action-adventure criminal em mundo aberto tropical. Oito distritos, ciclo dia/noite, chuva neon, perseguições e uma conspiração portuária — 100% procedural, jogável direto no navegador.">
+  <meta name="application-name" content="NEON HARBOR">
+  <meta name="theme-color" content="#050d14">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NEON HARBOR">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NEON HARBOR: CRIME CITY">
+  <meta property="og:description"
+    content="Mundo aberto criminal tropical, 100% procedural, no navegador. Você é Mara Vex. Costa Serena espera.">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb347'/%3E%3Cstop offset='1' stop-color='%23ff2e88'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050d14'/%3E%3Ccircle cx='32' cy='28' r='16' fill='url(%23g)'/%3E%3Cpath d='M6 46h52v3H6z' fill='%2319e3ff'/%3E%3Cpath d='M18 44V28m0 0c-7-3-12-1-14 3 5-2 9-2 14 0m0-5c7-3 12-1 14 3-5-2-9-2-14 0' stroke='%23050d14' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;600;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- ============ BOOT CINEMATOGRÁFICO (critical CSS inline:渲染 antes de qualquer dependência) ============ -->
+  <style id="nh-boot-css">
+    [hidden] {
+      display: none !important
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #050d14
+    }
+
+    #game {
+      position: fixed;
+      inset: 0;
+      z-index: 0
+    }
+
+    #game canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none
+    }
+
+    #ui {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none
+    }
+
+    /* grão fílmico persistente sobre o render, abaixo da UI */
+    #fx-grain {
+      position: fixed;
+      inset: -40px;
+      z-index: 5;
+      pointer-events: none;
+      opacity: .055;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: nh-grain 1.2s steps(4) infinite
+    }
+
+    @keyframes nh-grain {
+      0% {
+        transform: translate(0, 0)
+      }
+
+      25% {
+        transform: translate(-14px, 8px)
+      }
+
+      50% {
+        transform: translate(10px, -12px)
+      }
+
+      75% {
+        transform: translate(-6px, -6px)
+      }
+
+      100% {
+        transform: translate(0, 0)
+      }
+    }
+
+    #boot {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0b1030 0%, #2a1148 34%, #7a1a5e 58%, #c2406a 74%, #ff8a50 88%, #ffb347 100%)
+    }
+
+    .nhb-sky {
+      position: absolute;
+      inset: 0;
+      pointer-events: none
+    }
+
+    .nhb-sun {
+      position: absolute;
+      left: 50%;
+      bottom: 24vh;
+      width: 34vmin;
+      height: 34vmin;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 38%, #ffe8b0 0%, #ffb347 42%, #ff2e88 78%, rgba(255, 46, 136, 0) 100%);
+      filter: blur(1px);
+      box-shadow: 0 0 12vmin 4vmin rgba(255, 138, 80, .45);
+      animation: nh-sun 9s ease-in-out infinite alternate
+    }
+
+    @keyframes nh-sun {
+      from {
+        transform: translateX(-50%) translateY(0)
+      }
+
+      to {
+        transform: translateX(-50%) translateY(4vmin)
+      }
+    }
+
+    .nhb-clouds {
+      position: absolute;
+      left: -30%;
+      width: 160%;
+      height: 16vh;
+      opacity: .5;
+      filter: blur(6px);
+      background: radial-gradient(60% 100% at 30% 50%, rgba(255, 190, 150, .5), transparent 70%), radial-gradient(45% 90% at 70% 40%, rgba(255, 120, 170, .4), transparent 70%)
+    }
+
+    .nhb-clouds.c1 {
+      top: 12vh;
+      animation: nh-drift 46s linear infinite
+    }
+
+    .nhb-clouds.c2 {
+      top: 30vh;
+      opacity: .32;
+      animation: nh-drift 70s linear infinite reverse
+    }
+
+    @keyframes nh-drift {
+      from {
+        transform: translateX(-6%)
+      }
+
+      to {
+        transform: translateX(6%)
+      }
+    }
+
+    .nhb-skyline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 44vh;
+      display: block
+    }
+
+    .nhb-skyline .w {
+      animation: nh-flick 3.4s steps(2) infinite
+    }
+
+    .nhb-skyline .w:nth-child(3n) {
+      animation-delay: 1.1s
+    }
+
+    .nhb-skyline .w:nth-child(4n) {
+      animation-delay: 2.2s
+    }
+
+    @keyframes nh-flick {
+
+      0%,
+      72% {
+        opacity: .9
+      }
+
+      73%,
+      86% {
+        opacity: .25
+      }
+
+      87%,
+      100% {
+        opacity: .9
+      }
+    }
+
+    .nhb-sea {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 9vh;
+      background: linear-gradient(180deg, rgba(14, 58, 70, .9), #050d14 90%);
+      box-shadow: 0 -1px 0 rgba(25, 227, 255, .35)
+    }
+
+    .nhb-sea::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .5;
+      background: repeating-linear-gradient(180deg, transparent 0 6px, rgba(255, 179, 71, .14) 6px 7px, transparent 7px 13px, rgba(25, 227, 255, .12) 13px 14px);
+      animation: nh-sea 5s linear infinite
+    }
+
+    @keyframes nh-sea {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 0 28px
+      }
+    }
+
+    .nhb-card {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 20px;
+      max-width: min(560px, 92vw);
+      animation: nh-rise .8s cubic-bezier(.2, .9, .25, 1) both
+    }
+
+    @keyframes nh-rise {
+      from {
+        opacity: 0;
+        transform: translateY(22px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .nhb-logo {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-weight: 700;
+      line-height: .95;
+      letter-spacing: .05em;
+      font-size: clamp(42px, 9vw, 88px);
+      background: linear-gradient(180deg, #7af0ff 0%, #19e3ff 30%, #ff2e88 72%, #ffb347 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px rgba(255, 46, 136, .5)) drop-shadow(0 2px 0 rgba(5, 13, 20, .6))
+    }
+
+    .nhb-logo span {
+      background: linear-gradient(180deg, #ff9ec6 0%, #ff2e88 55%, #c2186b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .nhb-sub {
+      font-family: "Chakra Petch", sans-serif;
+      letter-spacing: .72em;
+      margin: 10px 0 0 .72em;
+      color: #e8d5b5;
+      font-size: clamp(11px, 2.2vw, 16px);
+      text-shadow: 0 0 14px rgba(232, 213, 181, .55)
+    }
+
+    .nhb-bar {
+      position: relative;
+      width: min(380px, 78vw);
+      height: 8px;
+      margin: 30px auto 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(5, 13, 20, .72);
+      border: 1px solid rgba(25, 227, 255, .35);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6), 0 0 18px rgba(25, 227, 255, .18)
+    }
+
+    #boot-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #19e3ff, #ff2e88 55%, #ffb347);
+      box-shadow: 0 0 14px rgba(255, 46, 136, .8);
+      transition: width .3s cubic-bezier(.3, .8, .3, 1)
+    }
+
+    .nhb-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: nh-sheen 1.6s ease-in-out infinite
+    }
+
+    @keyframes nh-sheen {
+      to {
+        transform: translateX(100%)
+      }
+    }
+
+    .nhb-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      width: min(380px, 78vw);
+      margin: 0 auto;
+      font: 600 12px/1.4 "Inter", system-ui, sans-serif;
+      color: #9fb8c8;
+      letter-spacing: .06em
+    }
+
+    #boot-pct {
+      font-family: "Chakra Petch", sans-serif;
+      color: #ffb347;
+      font-size: 13px
+    }
+
+    .nhb-tip {
+      margin: 22px auto 0;
+      min-height: 2.6em;
+      max-width: min(440px, 84vw);
+      font: 400 12.5px/1.55 "Inter", sans-serif;
+      color: rgba(234, 246, 251, .78);
+      transition: opacity .35s
+    }
+
+    .nhb-tip.fade {
+      opacity: 0
+    }
+
+    .nhb-status {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+      font: 600 10.5px/1 "Chakra Petch", sans-serif;
+      letter-spacing: .14em;
+      color: rgba(159, 184, 200, .85);
+      text-transform: uppercase
+    }
+
+    .nhb-status i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffb347;
+      box-shadow: 0 0 8px #ffb347;
+      animation: nh-led 1.1s ease-in-out infinite
+    }
+
+    .nhb-status i.ok {
+      background: #3ddc84;
+      box-shadow: 0 0 8px #3ddc84;
+      animation: none
+    }
+
+    .nhb-status i.bad {
+      background: #ff4757;
+      box-shadow: 0 0 8px #ff4757;
+      animation: none
+    }
+
+    @keyframes nh-led {
+      50% {
+        opacity: .35
+      }
+    }
+
+    .nhb-ver {
+      color: rgba(232, 213, 181, .6)
+    }
+
+    /* ---- painel de falha ---- */
+    #boot-error {
+      position: fixed;
+      inset: 0;
+      z-index: 101;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(120% 90% at 50% 110%, #2a0d1e 0%, #0b0714 45%, #050d14 80%)
+    }
+
+    .be-card {
+      width: min(460px, 94vw);
+      padding: 30px 28px;
+      border-radius: 16px;
+      text-align: center;
+      background: linear-gradient(165deg, #0e2231, #081420);
+      border: 1px solid #ff4757;
+      box-shadow: 0 18px 70px rgba(0, 0, 0, .7), 0 0 34px rgba(255, 71, 87, .22)
+    }
+
+    .be-card h2 {
+      font-family: "Chakra Petch", sans-serif;
+      font-size: 21px;
+      letter-spacing: .1em;
+      color: #ff4757;
+      margin-bottom: 10px;
+      text-shadow: 0 0 16px rgba(255, 71, 87, .5)
+    }
+
+    .be-card p {
+      font: 400 13.5px/1.6 "Inter", sans-serif;
+      color: #9fb8c8;
+      margin-bottom: 8px
+    }
+
+    #boot-error-reason {
+      font: 600 11px/1.5 "Chakra Petch", sans-serif;
+      letter-spacing: .08em;
+      color: #ffb347;
+      margin-bottom: 18px;
+      word-break: break-word
+    }
+
+    .be-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .be-actions button {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #28536b;
+      cursor: pointer;
+      font: 600 13px "Chakra Petch", sans-serif;
+      letter-spacing: .1em;
+      color: #eaf6fb;
+      background: #0e2231;
+      transition: .15s
+    }
+
+    .be-actions button:hover {
+      border-color: #19e3ff;
+      color: #19e3ff;
+      box-shadow: 0 0 14px rgba(25, 227, 255, .3)
+    }
+
+    .be-actions button.primary {
+      background: linear-gradient(90deg, #ff2e88, #c2186b);
+      border-color: #ff2e88;
+      color: #fff
+    }
+
+    .be-actions button.primary:hover {
+      color: #fff;
+      box-shadow: 0 0 22px rgba(255, 46, 136, .55)
+    }
+
+    noscript .be-card {
+      border-color: #ffb347
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      #fx-grain,
+      .nhb-sun,
+      .nhb-clouds,
+      .nhb-sea::after,
+      .nhb-sheen,
+      .nhb-skyline .w,
+      .nhb-status i {
+        animation: none !important
+      }
+
+      .nhb-card {
+        animation: none
+      }
+    }
+  </style>
+
+  <!-- ============ BOOTSTRAP: CDN resiliente, importmap dinâmico, watchdog e diagnósticos ============ -->
+  <script>
+    (function () {
+      'use strict';
+      var CDNS = {
+        unpkg: 'https://unpkg.com/three@0.160.0/',
+        jsdelivr: 'https://cdn.jsdelivr.net/npm/three@0.160.0/'
+      };
+      var KEY = 'nh_cdn';
+      var pick = 'unpkg';
+      try { pick = localStorage.getItem(KEY) || 'unpkg'; } catch (e) { }
+      if (!CDNS[pick]) pick = 'unpkg';
+      window.__NH_CDN = pick;
+      window.__NH_BOOTED = false;
+
+      // importmap inserido antes de qualquer módulo resolver 'three'
+      var im = document.createElement('script');
+      im.type = 'importmap';
+      im.textContent = JSON.stringify({
+        imports: {
+          'three': CDNS[pick] + 'build/three.module.js',
+          'three/addons/': CDNS[pick] + 'examples/jsm/'
+        }
+      });
+      document.currentScript.after(im);
+
+      var lastStage = Date.now();
+      var lastMsg = 'Conectando ao porto…';
+      var failReason = '';
+      var failed = false;
+
+      function el(id) { return document.getElementById(id); }
+
+      function fail(reason, detail) {
+        if (failed || window.__NH_BOOTED) return;
+        failed = true;
+        failReason = reason + (detail ? ' — ' + detail : '');
+        var b = el('boot'), be = el('boot-error');
+        if (b) b.hidden = true;
+        if (be) {
+          be.hidden = false;
+          var r = el('boot-error-reason');
+          if (r) r.textContent = failReason;
+          var led = el('nhb-led');
+          if (led) led.className = 'bad';
+        }
+      }
+      window.__NH_FAIL = fail;
+
+      // suporte a importmap (navegadores antigos)
+      if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
+        fail('Navegador sem suporte a import maps', 'Atualize para Chrome/Edge/Firefox/Safari recente.');
+      }
+
+      // erros reais de módulo/rede viram diagnóstico legível
+      window.addEventListener('error', function (e) {
+        if (window.__NH_BOOTED) return;
+        var m = String((e && e.message) || '');
+        if (/three|import|module|fetch|Failed/i.test(m)) fail('Falha ao carregar módulos', m.slice(0, 140));
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        if (window.__NH_BOOTED) return;
+        fail('Promessa rejeitada no boot', String(e.reason && e.reason.message || e.reason || '').slice(0, 140));
+      });
+
+      // watchdog: só declara falha se NENHUM estágio avançar por 20 s (dispositivos lentos não sofrem falso positivo)
+      var wd = setInterval(function () {
+        if (window.__NH_BOOTED) { clearInterval(wd); return; }
+        if (Date.now() - lastStage > 20000) {
+          clearInterval(wd);
+          if (!navigator.onLine) fail('Sem conexão', 'O motor 3D vem de CDN; reconecte e recarregue.');
+          else if (lastMsg === 'Conectando ao porto…') fail('CDN não respondeu', 'Tente a CDN alternativa abaixo.');
+          else fail('Inicialização travou', lastMsg);
+        }
+      }, 1000);
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var msg = el('boot-msg'), fill = el('boot-fill'), pct = el('boot-pct'), bar = el('boot-bar');
+        var led = el('nhb-led'), cdnEl = el('nhb-cdn'), netEl = el('nhb-net'), tip = el('boot-tip');
+        if (cdnEl) cdnEl.textContent = 'CDN · ' + pick;
+        function net() { if (netEl) netEl.textContent = navigator.onLine ? 'online' : 'offline'; }
+        net();
+        window.addEventListener('online', net);
+        window.addEventListener('offline', net);
+
+        // progresso espelhado em % + ARIA, e reset do watchdog a cada estágio
+        if (fill && window.MutationObserver) {
+          new MutationObserver(function () {
+            lastStage = Date.now();
+            var w = parseFloat(fill.style.width) || 0;
+            if (pct) pct.textContent = Math.round(w) + '%';
+            if (bar) bar.setAttribute('aria-valuenow', String(Math.round(w)));
+            if (led && w >= 100) led.className = 'ok';
+          }).observe(fill, { attributes: true, attributeFilter: ['style'] });
+        }
+        if (msg && window.MutationObserver) {
+          new MutationObserver(function () {
+            lastStage = Date.now();
+            lastMsg = msg.textContent || lastMsg;
+          }).observe(msg, { childList: true, characterData: true, subtree: true });
+        }
+
+        // dicas de lore/controle enquanto o mundo gera
+        var TIPS = [
+          'Dica: segure Espaço na curva para derivar com o freio de mão.',
+          'Dica: a Rodovia Orbital liga os 8 distritos sem um único semáforo.',
+          'Dica: chuva deixa o asfalto reflexivo — freie mais cedo.',
+          'Dica: lanchas e jets ficam atracados na Marina Coral, a leste.',
+          'Dica: pedestres chamam a polícia se você dirigir como um maníaco.',
+          'Dica: M abre o mapa completo de Costa Serena.',
+          'Dica: o pôr do sol de Neon Harbor dura poucos minutos. Aproveite.'
+        ];
+        var ti = 0;
+        var tipTimer = setInterval(function () {
+          if (window.__NH_BOOTED || !tip) { clearInterval(tipTimer); return; }
+          tip.classList.add('fade');
+          setTimeout(function () {
+            ti = (ti + 1) % TIPS.length;
+            tip.textContent = TIPS[ti];
+            tip.classList.remove('fade');
+          }, 360);
+        }, 4200);
+        if (tip) tip.textContent = TIPS[0];
+
+        // ações do painel de falha
+        var retry = el('be-retry'), swap = el('be-cdn'), copy = el('be-copy');
+        if (retry) retry.addEventListener('click', function () { location.reload(); });
+        if (swap) swap.addEventListener('click', function () {
+          try { localStorage.setItem(KEY, pick === 'unpkg' ? 'jsdelivr' : 'unpkg'); } catch (e) { }
+          location.reload();
+        });
+        if (copy) copy.addEventListener('click', function () {
+          var diag = 'NEON HARBOR boot diag\nCDN: ' + pick + '\nOnline: ' + navigator.onLine +
+            '\nÚltimo estágio: ' + lastMsg + '\nMotivo: ' + (failReason || '—') +
+            '\nUA: ' + navigator.userAgent;
+          function done() { copy.textContent = 'Diagnóstico copiado ✓'; setTimeout(function () { copy.textContent = 'Copiar diagnóstico'; }, 1800); }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(diag).then(done, done);
+          else {
+            var ta = document.createElement('textarea');
+            ta.value = diag; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) { }
+            ta.remove(); done();
+          }
+        });
+
+        // service worker: offline após o primeiro load, sem bloquear o boot
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+          window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+        }
+      });
+    })();
+  </script>
+  <link rel="modulepreload" href="src/main.js">
+</head>
+
+<body>
+  <div id="game" aria-label="Mundo 3D de Neon Harbor"></div>
+  <div id="fx-grain" aria-hidden="true"></div>
+  <div id="ui"></div>
+
+  <!-- ============ TELA DE BOOT ============ -->
+  <div id="boot" role="status" aria-live="polite">
+    <div class="nhb-sky" aria-hidden="true">
+      <div class="nhb-sun"></div>
+      <div class="nhb-clouds c1"></div>
+      <div class="nhb-clouds c2"></div>
+      <svg class="nhb-skyline" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="nhb-b" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#101a2c" />
+            <stop offset="1" stop-color="#050d14" />
+          </linearGradient>
+        </defs>
+        <g fill="url(#nhb-b)">
+          <rect x="0" y="150" width="70" height="170" />
+          <rect x="80" y="96" width="55" height="224" />
+          <rect x="145" y="170" width="80" height="150" />
+          <rect x="235" y="60" width="60" height="260" />
+          <rect x="305" y="130" width="70" height="190" />
+          <rect x="385" y="24" width="72" height="296" />
+          <rect x="467" y="112" width="58" height="208" />
+          <rect x="535" y="70" width="80" height="250" />
+          <rect x="625" y="42" width="66" height="278" />
+          <rect x="701" y="122" width="76" height="198" />
+          <rect x="787" y="80" width="60" height="240" />
+          <rect x="857" y="150" width="80" height="170" />
+          <rect x="947" y="52" width="64" height="268" />
+          <rect x="1021" y="122" width="70" height="198" />
+          <rect x="1101" y="88" width="99" height="232" />
+        </g>
+        <g fill="#19e3ff">
+          <rect class="w" x="397" y="44" width="7" height="7" />
+          <rect class="w" x="417" y="76" width="7" height="7" />
+          <rect class="w" x="547" y="92" width="7" height="7" />
+          <rect class="w" x="640" y="62" width="7" height="7" />
+          <rect class="w" x="960" y="72" width="7" height="7" />
+          <rect class="w" x="250" y="80" width="7" height="7" />
+          <rect class="w" x="1035" y="140" width="7" height="7" />
+          <rect class="w" x="95" y="116" width="7" height="7" />
+        </g>
+        <g fill="#ff2e88">
+          <rect class="w" x="427" y="112" width="7" height="7" />
+          <rect class="w" x="580" y="120" width="7" height="7" />
+          <rect class="w" x="660" y="100" width="7" height="7" />
+          <rect class="w" x="800" y="100" width="7" height="7" />
+          <rect class="w" x="320" y="150" width="7" height="7" />
+          <rect class="w" x="1120" y="110" width="7" height="7" />
+        </g>
+        <g stroke="#050d14" stroke-width="7" fill="none" stroke-linecap="round">
+          <path d="M100 320 Q104 250 96 220" />
+          <path d="M96 220 Q60 200 40 212" />
+          <path d="M96 220 Q130 198 152 210" />
+          <path d="M96 220 Q88 182 70 172" />
+          <path d="M96 220 Q110 182 128 174" />
+          <path d="M1120 320 Q1116 240 1126 210" />
+          <path d="M1126 210 Q1090 190 1070 202" />
+          <path d="M1126 210 Q1160 188 1182 200" />
+          <path d="M1126 210 Q1118 172 1100 162" />
+          <path d="M1126 210 Q1140 172 1158 164" />
+        </g>
+      </svg>
+      <div class="nhb-sea"></div>
+    </div>
+
+    <div class="nhb-card">
+      <div class="nhb-logo">NEON<span>HARBOR</span></div>
+      <div class="nhb-sub">CRIME CITY</div>
+      <div class="nhb-bar" id="boot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+        aria-label="Carregando o mundo">
+        <div id="boot-fill"></div>
+        <div class="nhb-sheen" aria-hidden="true"></div>
+      </div>
+      <div class="nhb-meta"><span id="boot-msg">Conectando ao porto…</span><span id="boot-pct">0%</span></div>
+      <div class="nhb-tip" id="boot-tip"></div>
+      <div class="nhb-status">
+        <i id="nhb-led" aria-hidden="true"></i>
+        <span id="nhb-cdn">CDN · unpkg</span>
+        <span id="nhb-net">online</span>
+        <span class="nhb-ver">BUILD 0.2 · FASE 2 · MUNDO VIVO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PAINEL DE FALHA (com diagnóstico e CDN alternativa) ============ -->
+  <div id="boot-error" hidden>
+    <div class="be-card">
+      <h2>Sinal perdido na maré</h2>
+      <p>Não foi possível carregar o motor 3D (Three.js via CDN). Verifique sua conexão — ou sirva o jogo por HTTP (`npx
+        serve`) — e recarregue.</p>
+      <div id="boot-error-reason"></div>
+      <div class="be-actions">
+        <button id="be-retry" class="primary" type="button">Tentar de novo</button>
+        <button id="be-cdn" type="button">Trocar CDN e recarregar</button>
+        <button id="be-copy" type="button">Copiar diagnóstico</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div
+      style="position:fixed;inset:0;z-index:102;display:flex;align-items:center;justify-content:center;background:#050d14;padding:20px">
+      <div class="be-card">
+        <h2 style="color:#ffb347">JavaScript desligado</h2>
+        <p>NEON HARBOR é um mundo 3D em tempo real e precisa de JavaScript habilitado para existir. Ative-o e recarregue
+          a página.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+
+</html>

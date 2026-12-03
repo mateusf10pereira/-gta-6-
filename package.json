@@ -1,0 +1,59 @@
+{
+  "name": "neon-harbor-crime-city",
+  "version": "0.2.0",
+  "private": true,
+  "description": "NEON HARBOR: CRIME CITY — action-adventure criminal em mundo aberto tropical. Oito distritos, ciclo dia/noite, clima dinâmico, tráfego e pedestres vivos, áudio e arte 100% procedurais. Sem build, sem bundler, sem backend: ES modules nativos + importmap, servidos como arquivos estáticos.",
+  "keywords": [
+    "browser-game",
+    "open-world",
+    "action-adventure",
+    "threejs",
+    "webgl",
+    "web-audio",
+    "procedural-generation",
+    "no-build",
+    "esm",
+    "importmap",
+    "static-site",
+    "zero-dependencies",
+    "tropical",
+    "neon",
+    "neon-harbor",
+    "costa-serena"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "browserslist": [
+    "chrome >= 99",
+    "edge >= 99",
+    "firefox >= 112",
+    "safari >= 16.4",
+    "not dead"
+  ],
+  "config": {
+    "port": 8080,
+    "threeVersion": "0.160.0",
+    "cdn": "unpkg",
+    "payloadBudgetKB": 140
+  },
+  "scripts": {
+    "start": "node -e \"const http=require('http'),fs=require('fs'),path=require('path');const root=process.cwd(),port=Number(process.env.npm_package_config_port||process.env.PORT||8080);const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.md':'text/markdown; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2'};http.createServer((req,res)=>{let rel='/';try{rel=decodeURIComponent(req.url.split('?')[0])}catch(e){}if(rel.endsWith('/'))rel+='index.html';const file=path.join(root,path.normalize(rel));if(!file.startsWith(root)){res.writeHead(403);return res.end('403')}fs.readFile(file,(err,buf)=>{if(err){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('404 '+rel)}res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-cache, no-store, must-revalidate','Service-Worker-Allowed':'/','X-Content-Type-Options':'nosniff'});res.end(buf)})}).listen(port,()=>{console.log('NEON HARBOR: CRIME CITY');console.log('  jogo   → http://localhost:'+port+'/');console.log('  debug  → http://localhost:'+port+'/debug.html');console.log('  Ctrl+C para encerrar')}).on('error',e=>{console.error('Não foi possível abrir a porta '+port+': '+e.message);process.exit(1)})\"",
+    "dev": "npm start",
+    "serve": "npx --yes serve . -l 8080 --no-clipboard",
+    "serve:python": "python3 -m http.server 8080",
+    "open": "node -e \"const cp=require('child_process');const p=Number(process.env.npm_package_config_port||8080);const u='http://localhost:'+p+(process.argv[1]||'/');const c=process.platform==='win32'?'start \\\"\\\" ':process.platform==='darwin'?'open ':'xdg-open ';cp.exec(c+u,e=>{if(e)console.log('Abra manualmente: '+u);else console.log('Abrindo '+u)})\"",
+    "open:debug": "node -e \"const cp=require('child_process');const p=Number(process.env.npm_package_config_port||8080);const u='http://localhost:'+p+(process.argv[1]||'/');const c=process.platform==='win32'?'start \\\"\\\" ':process.platform==='darwin'?'open ':'xdg-open ';cp.exec(c+u,e=>{if(e)console.log('Abra manualmente: '+u);else console.log('Abrindo '+u)})\" /debug.html",
+    "check": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const skip=new Set(['node_modules','.git','dist','build']);let n=0,bad=0;const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){if(skip.has(e.name))continue;const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name.endsWith('.js')){n++;try{cp.execFileSync(process.execPath,['--check',f],{stdio:'pipe'})}catch(err){bad++;console.error('  ✗ '+f);console.error(String(err.stderr||err.message).trim())}}}};walk('.');console.log((bad?'FALHOU':'✓')+' · sintaxe ES module: '+n+' arquivos, '+bad+' erro(s)');process.exit(bad?1:0)\"",
+    "audit": "node -e \"const fs=require('fs'),path=require('path');const skip=new Set(['node_modules','.git','dist','build']);const ignore=new Set(['package.json','package-lock.json']);const rules=[['marcador de trabalho',/\\b(TODO|FIXME|XXX|HACK)\\b/g],['texto provisório',/lorem ipsum/gi],['depuração esquecida',/\\bdebugger\\b/g],['propriedade intelectual',/\\b(grand theft|rockstar|vice city|leonida|lucia caminos|jason duval)\\b/gi]];const files=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){if(skip.has(e.name))continue;const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(/\\.(js|html|css|md)$/.test(e.name)&&!ignore.has(e.name))files.push(f)}};walk('.');let hits=0;for(const f of files){const s=fs.readFileSync(f,'utf8');for(const r of rules){r[1].lastIndex=0;let m;while((m=r[1].exec(s))){hits++;console.error('  ✗ '+f+':'+s.slice(0,m.index).split('\\n').length+' · '+r[0]+' · '+m[0])}}}console.log((hits?'FALHOU':'✓')+' · auditoria de conteúdo: '+files.length+' arquivos, '+hits+' ocorrência(s)');process.exit(hits?1:0)\"",
+    "verify": "node -e \"const fs=require('fs'),path=require('path');const errs=[];for(const f of ['index.html','debug.html','style.css','sw.js','src/main.js'])if(!fs.existsSync(f))errs.push('arquivo obrigatório ausente: '+f);const files=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name.endsWith('.js'))files.push(f)}};if(fs.existsSync('src'))walk('src');const cache=new Map();const exportsOf=f=>{const s=fs.readFileSync(f,'utf8');const set=new Set();for(const m of s.matchAll(/export\\s+(?:const|let|var|function|class|async\\s+function)\\s+([A-Za-z0-9_$]+)/g))set.add(m[1]);for(const m of s.matchAll(/export\\s*\\{([^}]*)\\}/g))for(const p of m[1].split(',')){const t=p.trim().split(/\\s+as\\s+/).pop().trim();if(t)set.add(t)}if(/export\\s+default/.test(s))set.add('default');return set};for(const f of files){const s=fs.readFileSync(f,'utf8');for(const m of s.matchAll(/import\\s+([\\s\\S]*?)\\s+from\\s+['\\\"]([^'\\\"]+)['\\\"]/g)){const spec=m[2];if(!spec.startsWith('.'))continue;const target=path.resolve(path.dirname(f),spec);if(!fs.existsSync(target)){errs.push(f+' → módulo inexistente: '+spec);continue}if(!cache.has(target))cache.set(target,exportsOf(target));const ex=cache.get(target);const br=/\\{([^}]*)\\}/.exec(m[1]);if(br)for(const raw of br[1].split(',')){const name=raw.trim().split(/\\s+as\\s+/)[0].trim();if(name&&!ex.has(name))errs.push(f+' → '+path.basename(target)+' não exporta '+name)}}}const want=JSON.parse(fs.readFileSync('package.json','utf8')).config.threeVersion;for(const h of ['index.html','debug.html']){if(!fs.existsSync(h))continue;const vs=[...new Set([...fs.readFileSync(h,'utf8').matchAll(/three@(\\d+\\.\\d+\\.\\d+)/g)].map(m=>m[1]))];if(!vs.length)errs.push(h+' → nenhum pin three@ encontrado');else if(vs.some(v=>v!==want))errs.push(h+' → three@'+vs.join(', ')+' diverge de config.threeVersion ('+want+')')}for(const e of errs)console.error('  ✗ '+e);console.log((errs.length?'FALHOU':'✓')+' · integridade de módulos: '+files.length+' arquivos, '+errs.length+' problema(s)');process.exit(errs.length?1:0)\"",
+    "size": "node -e \"const fs=require('fs'),path=require('path'),zlib=require('zlib');const files=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(e.name.endsWith('.js'))files.push(f)}};if(fs.existsSync('src'))walk('src');const list=files.concat(['index.html','debug.html','style.css','sw.js']).filter(f=>fs.existsSync(f));const rows=list.map(f=>{const b=fs.readFileSync(f);return [f,b.length,zlib.gzipSync(b).length]});const raw=rows.reduce((a,r)=>a+r[1],0),gz=rows.reduce((a,r)=>a+r[2],0);rows.sort((a,b)=>b[1]-a[1]);console.log('payload local (three.js vem de CDN e fica fora desta conta)');for(const r of rows.slice(0,8))console.log('  '+r[0].padEnd(40)+(r[1]/1024).toFixed(1).padStart(7)+' KB'+(r[2]/1024).toFixed(1).padStart(8)+' KB gz');const budget=Number(process.env.npm_package_config_payloadBudgetKB||140);console.log('  '+list.length+' arquivos · '+(raw/1024).toFixed(1)+' KB brutos · '+(gz/1024).toFixed(1)+' KB gzip · orçamento '+budget+' KB gz');if(gz/1024>budget){console.error('✗ acima do orçamento de carregamento');process.exit(1)}console.log('✓ dentro do orçamento de carregamento')\"",
+    "test": "npm run check && npm run audit && npm run verify",
+    "qa": "npm test && npm run size",
+    "cache:bust": "node -e \"const fs=require('fs'),f='sw.js';if(!fs.existsSync(f)){console.error('✗ sw.js ausente');process.exit(1)}const q=String.fromCharCode(39),v='nh-'+Date.now().toString(36);const s=fs.readFileSync(f,'utf8');const out=s.replace(/const V\\s*=\\s*'[^']*'/,'const V = '+q+v+q);if(out===s){console.error('✗ padrão de versão de cache não encontrado em sw.js');process.exit(1)}fs.writeFileSync(f,out);console.log('✓ service worker cache → '+v)\"",
+    "format": "npx --yes prettier@3 --write index.html debug.html style.css sw.js \"src/**/*.js\" package.json README.md",
+    "format:check": "npx --yes prettier@3 --check index.html debug.html style.css sw.js \"src/**/*.js\" package.json README.md"
+  }
+}
